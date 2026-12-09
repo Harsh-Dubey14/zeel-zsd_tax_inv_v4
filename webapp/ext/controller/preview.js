@@ -2,7 +2,7 @@
 sap.ui.define([
     "sap/m/MessageToast",
     "sap/m/MessageBox",
-    "../thirdparty/pdf-lib"
+    "../../thirdparty/pdf-lib.min"
 ], function (MessageToast, MessageBox, PDFLib) {
     "use strict";
 
@@ -30,9 +30,11 @@ sap.ui.define([
     }
 
     async function mergePdfs(aPdfs) {
-        var oMergedPdf = await PDFLib.PDFDocument.create();
+        // The bundled UMD build exposes a global when loaded as a script.
+        var oPdfDocument = (PDFLib || window.PDFLib).PDFDocument;
+        var oMergedPdf = await oPdfDocument.create();
         for (var oPdf of aPdfs) {
-            var oSource = await PDFLib.PDFDocument.load(await oPdf.arrayBuffer());
+            var oSource = await oPdfDocument.load(await oPdf.arrayBuffer());
             var aPages = await oMergedPdf.copyPages(oSource, oSource.getPageIndices());
             aPages.forEach(function (oPage) {
                 oMergedPdf.addPage(oPage);
